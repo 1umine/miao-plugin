@@ -205,7 +205,7 @@ const Wife = {
         }
         wifeList = await selfUser.getCfg(`wife.${targetCfg.key}`, [])
         if (wifeList && wifeList.length > 0) {
-          e.reply(`你的${targetCfg.keyword[0]}是：${wifeList.join('，')}`)
+          e.reply(`你的${targetCfg.keyword[0]}是：${wifeList.map(getDisplayName).join('，')}`)
         } else {
           e.reply(`尚未设置，回复#${targetCfg.keyword[0]}设置+角色名 来设置，如果设置多位请用逗号间隔`)
         }
