@@ -113,7 +113,16 @@ const ProfileList = {
 
     // 检测标志位
     let qq = (e.at && !e.atBot) ? e.at : e.user_id
-    await ProfileRank.setUidInfo({ uid, profiles, qq, uidType: isSelfUid ? 'ck' : 'bind' })
+    let updateOwner = true
+    // 显式查询未绑定的 UID 时，只更新统计，不将查询者记录为归属者。
+    if (/(18|[1-9])[0-9]{8}/.test(e.original_msg || e.msg || '')) {
+      const user = e.runtime?.user
+      const boundUids = typeof user?.getUidList === 'function'
+        ? await user.getUidList(player.game)
+        : []
+      updateOwner = (boundUids || []).some(ds => String(ds.uid) === String(uid))
+    }
+    await ProfileRank.setUidInfo({ uid, profiles, qq, uidType: isSelfUid ? 'ck' : 'bind', updateOwner })
 
     let groupId = e.group_id
     if (groupId) {

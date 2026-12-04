@@ -223,7 +223,7 @@ export default class ProfileRank {
     await Data.redisSet(`miao:rank:${groupId}:cfg`, cfg, 3600 * 24 * 365)
   }
 
-  static async setUidInfo ({ uid, qq, profiles, uidType = 'bind' }) {
+  static async setUidInfo ({ uid, qq, profiles, uidType = 'bind', updateOwner = true }) {
     if (!uid) {
       return false
     }
@@ -250,20 +250,22 @@ export default class ProfileRank {
     }
     data.totalCount = totalCount
     data.basicCount = basicCount
-    if (data.isSelfUid) {
-      delete data.isSelfUid
-      data.uidType = 'ck'
-    }
+    if (updateOwner) {
+      if (data.isSelfUid) {
+        delete data.isSelfUid
+        data.uidType = 'ck'
+      }
 
-    if (uidType === 'ck') {
-      data.uidType = 'ck'
-      data.qq = qq || data.qq || ''
-    } else {
-      data.uidType = data.uidType || 'bind'
-      if (data.uidType === 'bind') {
-        data.qq = data.qq || qq || ''
-      } else {
+      if (uidType === 'ck') {
+        data.uidType = 'ck'
         data.qq = qq || data.qq || ''
+      } else {
+        data.uidType = data.uidType || 'bind'
+        if (data.uidType === 'bind') {
+          data.qq = data.qq || qq || ''
+        } else {
+          data.qq = qq || data.qq || ''
+        }
       }
     }
     await redis.set(`miao:rank:uid-info:${uid}`, JSON.stringify(data), { EX: 3600 * 24 * 365 })
