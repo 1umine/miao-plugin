@@ -150,7 +150,7 @@ async function saveImages (e, name, imageMessages) {
       Bot.makeLog("info", `miao 添加角色图片成功: ${imgPath}`) // trss
     }
   }
-  e.reply([segment.at(e.user_id, senderName), `\n成功添加${imgCount}张${displayName}${isProfile ? '面板图' : '图片'}。`])
+  e.reply([segment.at(e.user_id, senderName), `\n成功添加${imgCount}张${name}${isProfile ? '面板图' : '图片'}。`])
   return true
 }
 
