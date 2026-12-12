@@ -127,7 +127,7 @@ export default class ProfileDmg extends Base {
         details: cfg.details || false, // 计算详情
         buffs: cfg.buffs || [], // 角色buff
         defParams: cfg.defParams || {}, // 默认参数，一般为空
-        defDmgIdx: defDmgIdx || -1, // 默认详情index
+        defDmgIdx: defDmgIdx ?? -1, // 默认详情index
         defDmgKey: cfg.defDmgKey || '',
         mainAttr: cfg.mainAttr || 'atk,cpct,cdmg', // 伤害属性
         enemyName: cfg.enemyName || this.isGs ? '小宝' : '弱点敌人' // 敌人名称

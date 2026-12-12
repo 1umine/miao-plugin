@@ -56,7 +56,7 @@ let CharCfg = {
       details: cfg.details || false, // 计算详情
       buffs: cfg.buffs || [], // 角色buff
       defParams: cfg.defParams || {}, // 默认参数，一般为空
-      defDmgIdx: cfg.defDmgIdx || -1, // 默认详情index
+      defDmgIdx: cfg.defDmgIdx ?? -1, // 默认详情index
       defDmgKey: cfg.defDmgKey || '',
       mainAttr: cfg.mainAttr || 'atk,cpct,cdmg', // 伤害属性
       enemyName: cfg.enemyName || '小宝' // 敌人名称
