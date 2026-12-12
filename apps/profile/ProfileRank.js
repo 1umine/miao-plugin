@@ -234,7 +234,7 @@ async function renderCharRankList({ e, uids, char, mode, groupId, rankCfg }) {
         isMax: !char,
         ...avatar.getData('id,star,name,sName,level,fetter,cons,exCons,weapon,elem,talent,artisSet,imgs'),
         artisMark: Data.getData(mark, 'mark,markClass,valid,crit'),
-        _formatmark: Number.isFinite(score) ? Format.comma(score, 1) : '—'
+        _formatmark: Number.isFinite(score) ? Format.comma(score, 1) : '未装备'
       }
       if (avatar.displayName !== avatar.name) {
         tmp.sName = avatar.displayName
