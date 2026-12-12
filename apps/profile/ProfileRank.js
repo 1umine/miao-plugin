@@ -110,21 +110,10 @@ export async function groupRank(e) {
     if (mode === 'dmg' && char && !ProfileDmg.dmgRulePath(char.name, char.game)) {
       e.reply([`暂无排名：${char.displayName}暂不支持伤害计算，无法进行排名..`, new Button(e).profile(char)])
     } else {
-      let uids = []
-      if (char) {
-        uids = await ProfileRank.getGroupUidList(groupId, char ? char.id : '', mode)
-      } else {
-        uids = await ProfileRank.getGroupMaxUidList(groupId, mode, game)
-      }
-      if (uids.length > 0) {
-        return renderCharRankList({ e, uids, char, mode, groupId })
-      } else {
-        if (e.isSr) {
-          e.reply(['暂无排名：请通过【*面板】查看角色面板以更新排名信息...', new Button(e).profile(char)])
-        } else {
-          e.reply(['暂无排名：请通过【#面板】查看角色面板以更新排名信息...', new Button(e).profile(char)])
-        }
-      }
+      const uids = char
+        ? ProfileRank.getGroupUidList(groupId, char.id, mode)
+        : await ProfileRank.getGroupMaxUidList(groupId, mode, game)
+      return renderCharRankList({ e, uids, char, mode, groupId, rankCfg: groupCfg })
     }
     return true
   }
@@ -216,10 +205,10 @@ export async function manageRank(e) {
   }
 }
 
-async function renderCharRankList({ e, uids, char, mode, groupId }) {
+async function renderCharRankList({ e, uids, char, mode, groupId, rankCfg }) {
   let list = []
-  for (let ds of uids) {
-    let uid = ds.uid || ds.value
+  for await (const ds of uids) {
+    const uid = ds.uid
     let player = Player.create(uid, e.isSr ? 'sr' : 'gs')
     let avatar = player.getAvatar(ds.charId || char.id)
     if (!avatar) {
@@ -230,36 +219,41 @@ async function renderCharRankList({ e, uids, char, mode, groupId }) {
     if (profile) {
       let profileRank = await ProfileRank.create({ groupId, uid })
       let data = await profileRank.getRank(profile, true)
-      let mark = data?.mark?.data
+      const mark = data?.mark?.data
+      const dmg = data?.dmg?.data
+      let score = mark?._mark
+      if (mode === 'crit') score = mark?._crit * 6.6044
+      if (mode === 'valid') score = mark?._valid
+
+      // 旧榜单中的面板可能已失效，缺少当前榜单的数值时跳过。
+      if (mode === 'dmg' ? !dmg : !Number.isFinite(score)) {
+        continue
+      }
       let tmp = {
         uid,
         isMax: !char,
         ...avatar.getData('id,star,name,sName,level,fetter,cons,exCons,weapon,elem,talent,artisSet,imgs'),
-        artisMark: Data.getData(mark, 'mark,markClass,valid,crit')
+        artisMark: Data.getData(mark, 'mark,markClass,valid,crit'),
+        _formatmark: Number.isFinite(score) ? Format.comma(score, 1) : '—'
       }
       if (avatar.displayName !== avatar.name) {
         tmp.sName = avatar.displayName
       }
-      let dmg = data?.dmg?.data
-      if (dmg && dmg.avg) {
-        let title = dmg.title
+      if (dmg) {
+        let title = dmg.title || '伤害'
         // 稍微缩短下title
         if (title.length > 10) {
           title = title.replace(/[ ·]*/g, '')
         }
         title = title.length > 10 ? title.replace(/伤害$/, '') : title
-        let tmpAvg = dmg.type !== 'text' ? Format.comma(dmg.avg, 1) : dmg.avg
-        tmp.dmg = {
-          title,
-          avg: tmpAvg,
-          rank: data.dmg.rank
-        }
+        const avg = dmg.type === 'text' || String(dmg.avg).endsWith('%') ? dmg.avg : Format.comma(data.dmg.value, 1)
+        tmp.dmg = { title, avg }
       }
       if (uid) {
-        let userInfo = await ProfileRank.getUidInfo(uid)
+        const qq = ds.qq || (await ProfileRank.getUidInfo(uid))?.qq
         try {
-          if (userInfo?.qq && e?.group?.pickMember) {
-            let member = e.group.pickMember(userInfo.qq)
+          if (qq && e?.group?.pickMember) {
+            let member = e.group.pickMember(qq)
             if (member?.getAvatarUrl) {
               let img = await member.getAvatarUrl()
               if (img) {
@@ -272,19 +266,13 @@ async function renderCharRankList({ e, uids, char, mode, groupId }) {
         }
       }
 
-      if (mode === 'crit') {
-        tmp._mark = mark?._crit * 6.6044 || 0
-      } else if (mode === 'valid') {
-        tmp._mark = mark?._valid || 0
-      } else {
-        tmp._mark = mark?._mark || 0
-      }
-      tmp._formatmark = Format.comma(tmp._mark, 1)
-      let rank = tmp?.dmg?.rank
-      tmp._dmg = lodash.isFinite(rank) ? -rank : -Infinity
       tmp._star = 5 - tmp.star
       list.push(tmp)
+      if (char && list.length >= rankCfg.number) break
     }
+  }
+  if (!list.length) {
+    return e.reply([`暂无有效排名，请通过【${e.isSr ? '*' : '#'}面板】更新角色数据。`, new Button(e).profile(char)])
   }
   let title
   if (char) {
@@ -323,7 +311,6 @@ async function renderCharRankList({ e, uids, char, mode, groupId }) {
     } else {
       title = `${e.isSr ? '*' : '#'}${char.displayName}${modeTitleMap[mode]}排行`
     }
-    // list = lodash.sortBy(list, mode === 'dmg' ? '_dmg' : '_mark').reverse()
   } else {
     title = `${e.isSr ? '*' : '#'}${mode === 'mark' ? '最高分' : '最强'}排行`
     list = lodash.sortBy(list, ['uid', '_star', 'id'])
@@ -332,7 +319,6 @@ async function renderCharRankList({ e, uids, char, mode, groupId }) {
   const isMemosprite = e.isSr && char.weaponType === '记忆'
   const isJoy = e.isSr && char.weaponType === '欢愉'
   const bodyContainerStyle = `<style>body .container {width: ${isMemosprite || isJoy ? 970 : e.isSr ? 900 : 820}px;}</style>`
-  const rankCfg = await ProfileRank.getGroupCfg(groupId)
   // 渲染图像
   return e.reply([await Common.render('character/rank-profile-list', {
     save_id: char.id,

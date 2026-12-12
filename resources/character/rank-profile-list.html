@@ -136,7 +136,9 @@
           {{ds?.artisSet?.name}}
         </div>
         <div class="artis-mark">
-          <span class="cons artis-mark-class class-{{mark?.markClass||'D'}}">{{mark.markClass}}</span>
+          {{if mark.markClass}}
+          <span class="cons artis-mark-class class-{{mark.markClass}}">{{mark.markClass}}</span>
+          {{/if}}
           {{marks}}
         </div>
       </div>
@@ -147,6 +149,7 @@
       <div class="dmg-title">{{ds.dmg?.title}}</div>
       <div class="dmg-value">{{ds.dmg?.avg}}</div>
       {{else}}
+      <div class="dmg-value">—</div>
       {{/if}}
     </div>
   </div>

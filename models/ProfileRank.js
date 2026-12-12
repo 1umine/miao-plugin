@@ -118,15 +118,8 @@ export default class ProfileRank {
     return await clearRankKey(rankKey)
   }
 
-  /**
-   * 获取排行榜
-   * @param groupId
-   * @param charId
-   * @param type
-   * @returns {Promise<ConvertArgumentType<ZMember, string>[]|boolean>}
-   */
-  static async getGroupUidList (groupId, charId, type = 'mark') {
-    let number = Cfg.get('rankNumber', 15)
+  // 按排名依次提供群内候选人，渲染时凑够有效人数即可停止。
+  static async * getGroupUidList (groupId, charId, type = 'mark') {
     // 特殊处理开拓者的情况
     let charIdMap = {
       8002: 8001,
@@ -140,31 +133,16 @@ export default class ProfileRank {
       8018: 8017,
     }
 
-    /** @type {Array} */
-    let uids = charIdMap[charId]
-      ? await redis.zRangeWithScores(
-          `miao:rank:${groupId}:${type}:${charIdMap[charId]}`,
-          0,
-          -1
-        )
-      : await redis.zRangeWithScores(
-          `miao:rank:${groupId}:${type}:${charId}`,
-          0,
-          -1
-        )
-    let filteredUids = []
+    const key = `miao:rank:${groupId}:${type}:${charIdMap[charId] || charId}`
+    const uids = await redis.zRangeWithScores(key, 0, -1)
     for (const data of uids.reverse()) {
-      if (filteredUids.length >= number) {
-        break
-      }
       const uid = data.uid || data.value
       const userInfo = uid ? await ProfileRank.getUidInfo(uid) : null
       const info = Bot?.gml?.get(groupId)?.get?.(+userInfo?.qq || 0)
       if (info) {
-        filteredUids.push(data)
+        yield { uid, qq: userInfo.qq }
       }
     }
-    return filteredUids.length > 0 ? filteredUids : false
   }
 
   /**
@@ -455,9 +433,10 @@ export default class ProfileRank {
         value = await this.getTypeValue(profile, type)
       }
     }
-    if (value && !lodash.isUndefined(value.score)) {
-      let tmpScore = value.score.toString().replaceAll('%', '')
-      await redis.zAdd(typeKey, { score: tmpScore, value: this.uid })
+    if (Number.isFinite(value?.score)) {
+      await redis.zAdd(typeKey, { score: value.score, value: this.uid })
+    } else {
+      value = false
     }
     if (!lodash.isNumber(rank)) {
       rank = await redis.zRevRank(typeKey, this.uid)
@@ -520,12 +499,10 @@ export default class ProfileRank {
     if (type === 'dmg' && profile.hasDmg) {
       let enemyLv = profile.game === 'gs' ? 103 : 80
       let dmg = await profile.calcDmg({ enemyLv, mode: 'single' })
-      if (dmg && dmg.avg) {
-        return {
-          score: dmg.avg,
-          data: dmg
-        }
-      }
+      if (!dmg?.avg) return false
+      // 百分比按数值排名，展示时保留原文。
+      const avg = String(dmg.avg).trim().replace(/%$/, '').trim()
+      return avg ? { score: Number(avg), data: dmg } : false
     }
     return false
   }
