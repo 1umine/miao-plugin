@@ -151,7 +151,7 @@ export default class ProfileRank {
    * @param charId
    * @returns {Promise<void>}
    */
-  static async resetRank (groupId, charId = '', game = 'gs') {
+  static async resetRank (groupId, charId = '', game = 'gs', { keepConfig = false } = {}) {
     let keys = await redis.keys(`miao:rank:${groupId}:*`)
     for (let key of keys) {
       let charRet = await ProfileRank.getCharacterFromKey(key, game)
@@ -161,7 +161,7 @@ export default class ProfileRank {
         }
       }
     }
-    if (charId === '') {
+    if (charId === '' && !keepConfig) {
       await redis.del(`miao:rank:${groupId}:cfg`)
     }
   }
