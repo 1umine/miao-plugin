@@ -232,20 +232,14 @@ async function renderCharRankList({ e, uids, char, mode, groupId, rankCfg }) {
       let tmp = {
         uid,
         isMax: !char,
-        ...avatar.getData('id,star,name,sName,level,fetter,cons,exCons,weapon,elem,talent,artisSet,imgs'),
+        ...avatar.getData('id,star,level,fetter,cons,exCons,weapon,elem,talent,artisSet,imgs'),
+        name: avatar.displayName,
         artisMark: Data.getData(mark, 'mark,markClass,valid,crit'),
         _formatmark: Number.isFinite(score) ? Format.comma(score, 1) : '未装备'
       }
-      if (avatar.displayName !== avatar.name) {
-        tmp.sName = avatar.displayName
-      }
       if (dmg) {
-        let title = dmg.title || '伤害'
-        // 稍微缩短下title
-        if (title.length > 10) {
-          title = title.replace(/[ ·]*/g, '')
-        }
-        title = title.length > 10 ? title.replace(/伤害$/, '') : title
+        const chars = Array.from(dmg.title || '伤害')
+        const title = chars.length > 10 ? chars.slice(0, 10).join('') + '...' : chars.join('')
         const avg = dmg.type === 'text' || String(dmg.avg).endsWith('%') ? dmg.avg : Format.comma(data.dmg.value, 1)
         tmp.dmg = { title, avg }
       }
