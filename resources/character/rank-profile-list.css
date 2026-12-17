@@ -5,9 +5,30 @@
   font-family: Number, "印品南征北战NZBZ体", NZBZ, "汉仪文黑-65W", YS, PingFangSC-Medium, "PingFang SC", sans-serif;
 }
 .container {
+  width: max-content;
   padding: 0;
   background-size: cover;
   overflow: hidden;
+}
+
+.group-rank-tip {
+  contain: inline-size;
+}
+
+@supports (grid-template-columns: subgrid) {
+  #profile-stat {
+    display: grid;
+    grid-template-columns: repeat(6, max-content) 1fr;
+  }
+
+  #profile-stat > .cont {
+    grid-column: 1 / -1;
+  }
+
+  #profile-stat > .char-list-item {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
 }
 .group-rank-icon {
   width: 16px;
@@ -139,7 +160,8 @@
   line-height: 20px;
 }
 .char-name {
-  width: 100px;
+  min-width: 100px;
+  white-space: nowrap;
 }
 .char-talent {
   display: flex;
@@ -341,7 +363,8 @@
   height: 23px;
 }
 .char-dmg {
-  width: 120px;
+  min-width: 120px;
+  white-space: nowrap;
 }
 .char-dmg .dmg-value {
   height: 28px;

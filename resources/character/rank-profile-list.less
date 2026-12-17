@@ -1,9 +1,30 @@
 @import "../common/base.less";
 
 .container {
+  width: max-content;
   padding: 0;
   background-size: cover;
   overflow: hidden;
+}
+
+.group-rank-tip {
+  contain: inline-size;
+}
+
+@supports (grid-template-columns: subgrid) {
+  #profile-stat {
+    display: grid;
+    grid-template-columns: repeat(6, max-content) 1fr;
+  }
+
+  #profile-stat > .cont {
+    grid-column: 1 / -1;
+  }
+
+  #profile-stat > .char-list-item {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
 }
 
 .group-rank-icon {
@@ -158,7 +179,8 @@
 }
 
 .char-name {
-  width: 100px;
+  min-width: 100px;
+  white-space: nowrap;
 }
 
 .char-talent {
@@ -406,7 +428,8 @@
 }
 
 .char-dmg {
-  width: 120px;
+  min-width: 120px;
+  white-space: nowrap;
 
   .dmg-value {
     height: 28px;
