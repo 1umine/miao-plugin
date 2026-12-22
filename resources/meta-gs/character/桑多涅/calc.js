@@ -102,9 +102,11 @@ export const buffs = [
   },
   {
     check: ({ params }) => params.alyosha === true,
-    title: '千岩阿罗夏：攻击力提升[atkPct]%',
+    title: '千岩阿罗夏：攻击力提升[atkPct]%, 星超导反应伤害提升[stellarConduct]%, 元素精通提升[mastery]',
     data: {
-      atkPct: 20 + 21.2,
+      atkPct: 20 + 22.49 * 2,
+      stellarConduct: 20 * 2,
+      mastery: 100,
     },
   },
   {
