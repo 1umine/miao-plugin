@@ -18,6 +18,8 @@ body {
 
 .basic {
   position: relative;
+  display: grid;
+  grid-template-columns: 100%;
   margin: 0 -15px 15px -10px;
 }
 
@@ -334,6 +336,7 @@ body {
   display: flex;
   width: 250px;
   position: absolute;
+  grid-row: 1 / 2;
   bottom: 5px;
   left: 20px;
 }
@@ -356,19 +359,38 @@ body {
 
 
 .data-info {
-  position: absolute;
-  bottom: -10px;
-  right: 15px;
+  margin: 0 20px 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, .85);
   text-align: right;
   text-shadow: 1px 1px 1px #000;
   z-index: 2;
   line-height: 20px;
-  padding-right: 5px;
 
   .time {
     margin-left: 5px;
+  }
+
+  .rank-item {
+    margin-left: 6px;
+  }
+
+  .rank-val {
+    font-weight: 700;
+    font-size: 15px;
+    color: #ffd27d;
+    text-shadow: 0 0 6px rgba(255, 210, 125, 0.6);
+
+    &.rank-top {
+      color: #ffeb99;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.85);
+    }
+
+    &.rank-none {
+      font-weight: normal;
+      color: rgba(255, 255, 255, 0.6);
+      text-shadow: none;
+    }
   }
 }
 
@@ -442,15 +464,6 @@ body {
   & > div {
     display: table-cell;
     box-shadow: 0 0 1px 0 #fff;
-
-    &.value-full {
-      display: table;
-      width: 200%;
-    }
-
-    &.value-none {
-      box-shadow: none;
-    }
   }
 
 
@@ -1530,7 +1543,7 @@ body {
     padding-right: 64px;
   }
 
-  .value.value-none.has-diff {
+  .value.value-full.has-diff {
     padding-right: 0;
   }
 

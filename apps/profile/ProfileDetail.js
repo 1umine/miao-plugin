@@ -195,7 +195,10 @@ let ProfileDetail = {
     let rankData = false
     if (e.group_id && !e._profile) {
       let rank = await ProfileRank.create({ groupId: e.group_id, uid, qq: e.user_id })
-      rankData = await rank.getRank(profile, true)
+      const result = await rank.getRank(profile, true)
+      if (result && Common.cfg('groupRank') && (await ProfileRank.getGroupCfg(e.group_id)).status !== 1) {
+        rankData = result
+      }
     }
 
     let artisDetail = profile.getArtisMark()
@@ -271,6 +274,7 @@ let ProfileDetail = {
       mode,
       wCfg,
       changeProfile: e._profileMsg,
+      rankData,
       snapshotNotice
     }
     // 渲染图像
