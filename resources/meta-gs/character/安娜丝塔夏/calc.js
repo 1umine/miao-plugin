@@ -37,6 +37,11 @@ export const details = [
       }
     }
   },
+  {
+    title: '【冰达奥阿】Q星超导伤害',
+    params: { skills_1: true, cons_2_2: true, cons_6_2: true, odetta: true, alyosha: true, danica: true },
+    dmg: ({ talent }, dmg) => dmg(talent.q['永夜将明星超导/星扩散伤害'][0], 'stellar', 'stellarConduct')
+  },
 ]
 
 export const defDmgIdx = 4
@@ -98,6 +103,33 @@ export const buffs = [
     data: {
       elevated: 20
     }
+  },
+  {
+    check: ({ params }) => params.odetta === true,
+    title: '00炉火奥黛塔：星超导反应伤害提升[stellarConduct]%, 基础伤害提升[fypct]%',
+    data: {
+      stellarConduct: 60 + 50,
+      fypct: 14,
+    },
+  },
+  {
+    check: ({ params }) => params.alyosha === true,
+    title: '满命宗室阿罗夏：攻击力提升[atkPct]%, 星超导反应伤害提升[stellarConduct]%, 元素精通提升[mastery]',
+    data: {
+      atkPct: 20 + 22.49 * 2,
+      stellarConduct: 20 * 2,
+      mastery: 100,
+    },
+  },
+  {
+    check: ({ params }) => params.danica === true,
+    title: '00千岩达妮卡：减抗[kx]%, 基础伤害提升[fypct]%，攻击力提升[atkPct]%+[atkPlus]点',
+    data: {
+      kx: 30,
+      fypct: 14,
+      atkPct: 20,
+      atkPlus: 400,
+    },
   }
 ]
 
