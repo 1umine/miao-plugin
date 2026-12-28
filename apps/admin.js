@@ -7,7 +7,7 @@ import { execSync } from 'child_process'
 import fetch from 'node-fetch'
 import { miaoPath } from '#miao.path'
 
-let keys = lodash.map(Cfg.getCfgSchemaMap(), (i) => i.key)
+let keys = lodash.map(Cfg.getCfgSchemaMap(), (i) => i.key).sort((a, b) => b.length - a.length)
 let app = App.init({
   id: 'admin',
   name: '喵喵设置',
@@ -63,6 +63,22 @@ const checkAuth = async function (e) {
   return true
 }
 
+function maskUrlForDisplay (url) {
+  const raw = String(url ?? '').trim()
+  if (!raw) return ''
+  try {
+    const parsed = new URL(raw.replace(/\{uid\}/gi, '__UID__'))
+    const hasAuth = Boolean(parsed.username || parsed.password)
+    const hasQuery = Boolean(parsed.search)
+    if (!hasAuth && !hasQuery) return raw
+    const safeOrigin = `${parsed.protocol}//${parsed.host}`
+    const safePath = parsed.pathname.replace(/__UID__/g, '{uid}')
+    return `${safeOrigin}${safePath}${hasQuery ? '?***' : ''}`
+  } catch {
+    return raw
+  }
+}
+
 async function sysCfg (e) {
   if (!await checkAuth(e)) {
     return true
@@ -82,7 +98,7 @@ async function sysCfg (e) {
 
     let cfgSchema = cfgSchemaMap[regRet[1]]
     if (cfgSchema.input) {
-      val = cfgSchema.input(val)
+      val = cfgSchema.input(val, Cfg.get(cfgSchema.cfgKey, cfgSchema.def))
     } else if (cfgSchema.type === 'str') {
       val = (val || cfgSchema.def) + ''
     } else {
@@ -92,7 +108,11 @@ async function sysCfg (e) {
   }
 
   let schema = Cfg.getCfgSchema()
-  let cfg = Cfg.getCfg()
+  let cfg = {
+    ...Cfg.getCfg()
+  }
+  cfg.profileServerUrl = maskUrlForDisplay(cfg.profileServerUrl)
+  cfg.srProfileServerUrl = maskUrlForDisplay(cfg.srProfileServerUrl)
   let imgPlus = fs.existsSync(plusPath)
 
   // 渲染图像
