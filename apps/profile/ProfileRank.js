@@ -232,8 +232,10 @@ async function renderCharRankList({ e, uids, char, mode, groupId, rankCfg }) {
       let tmp = {
         uid,
         isMax: !char,
-        ...avatar.getData('id,star,level,fetter,cons,exCons,weapon,elem,talent,artisSet,imgs'),
+        ...avatar.getData('id,star,level,fetter,cons,exCons,weapon,elem,talent,imgs'),
         name: avatar.displayName,
+        // 套装与评分、伤害统一使用面板装备，避免受米游社概览缓存影响。
+        artisSet: profile.artis.getSetData(),
         artisMark: Data.getData(mark, 'mark,markClass,valid,crit'),
         _formatmark: Number.isFinite(score) ? Format.comma(score, 1) : '未装备'
       }

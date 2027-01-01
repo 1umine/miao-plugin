@@ -92,7 +92,10 @@ const MysAvatar = {
             }
           }
         })
-        avatar.artis = artis
+        // 概览可能不含圣遗物信息，只有明确返回空列表时才清空全部槽位。
+        if (!lodash.isEmpty(artis) || (Array.isArray(ds.reliquaries) && ds.reliquaries.length === 0)) {
+          avatar.artis = artis
+        }
         player.setAvatar(avatar, 'mys')
         charIds[avatar.id] = true
       })
